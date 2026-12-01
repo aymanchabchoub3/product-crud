@@ -1,0 +1,142 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+  <div class="container-fluid">
+    <span class="navbar-brand fw-bold text-primary">
+      <i class="fas fa-boxes me-2"></i>Product Manager
+    </span>
+    <ul class="navbar-nav flex-row">
+      <li class="nav-item">
+        <button (click)="onGetAllProducts()" class="btn btn-sm btn-outline-primary ms-2">
+          <i class="fas fa-th-list me-1"></i>All
+        </button>
+      </li>
+      <li class="nav-item">
+        <button (click)="onGetSelectedProducts()" class="btn btn-sm btn-outline-primary ms-2">
+          <i class="fas fa-star me-1"></i>Selected
+        </button>
+      </li>
+      <li class="nav-item">
+        <button (click)="onGetAvailableProducts()" class="btn btn-sm btn-outline-primary ms-2">
+          <i class="fas fa-check-circle me-1"></i>Available
+        </button>
+      </li>
+      <li class="nav-item">
+        <button (click)="onNewProduct()" class="btn btn-sm btn-outline-success ms-2">
+          <i class="fas fa-plus-circle me-1"></i>New
+        </button>
+      </li>
+    </ul>
+    <div class="d-flex ms-auto">
+      <input [(ngModel)]="searchKeyword" type="text" class="form-control form-control-sm me-2"
+             placeholder="Search products..." (keyup.enter)="onSearch()" />
+      <button (click)="onSearch()" class="btn btn-sm btn-outline-primary">
+        <i class="fas fa-search"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  @if (products$ | async; as result) {
+    @switch (result.dataState) {
+      @case (DataStateEnum.LOADING) {
+        <div class="text-center py-4">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="mt-2 text-muted">Loading products...</p>
+        </div>
+      }
+      @case (DataStateEnum.ERROR) {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-triangle me-2"></i>
+          <strong>Error:</strong> {{ result.errorMessage }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      }
+      @case (DataStateEnum.LOADED) {
+        @if (searchKeyword) {
+          <div class="alert alert-info mb-3">
+            <i class="fas fa-search me-2"></i>
+            Showing results for: <strong>"{{ searchKeyword }}"</strong>
+            <button (click)="onClearSearch()" class="btn btn-sm btn-outline-secondary ms-2">
+              <i class="fas fa-times me-1"></i>Clear
+            </button>
+          </div>
+        }
+        <div class="card shadow-sm">
+          <div class="card-header bg-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-list me-2"></i>Products List
+              <span class="badge bg-primary ms-2">{{ result.data?.length || 0 }}</span>
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>ID</th><th>Name</th><th>Price</th><th>Quantity</th>
+                  <th>Selected</th><th>Available</th>
+                  <th colspan="3" class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of result.data; track p.id) {
+                  <tr>
+                    <td class="fw-bold">#{{ p.id }}</td>
+                    <td>{{ p.name }}</td>
+                    <td class="text-success fw-bold">${{ p.price }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': p.quantity > 100,
+                        'bg-warning': p.quantity > 50 && p.quantity <= 100,
+                        'bg-danger': p.quantity <= 50 }">{{ p.quantity }}</span>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="p.selected ? 'bg-primary' : 'bg-secondary'">
+                        <i class="fas me-1" [class.fa-check]="p.selected" [class.fa-times]="!p.selected"></i>
+                        {{ p.selected ? 'Yes' : 'No' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="p.available ? 'bg-success' : 'bg-danger'">
+                        <i class="fas me-1" [class.fa-check]="p.available" [class.fa-times]="!p.available"></i>
+                        {{ p.available ? 'Yes' : 'No' }}
+                      </span>
+                    </td>
+                    <td>
+                      <button (click)="onSelect(p)" class="btn btn-sm"
+                              [ngClass]="p.selected ? 'btn-warning' : 'btn-success'">
+                        @if (p.selected) {
+                          <i class="fas fa-times me-1"></i>Unselect
+                        } @else {
+                          <i class="fas fa-check me-1"></i>Select
+                        }
+                      </button>
+                    </td>
+                    <td>
+                      <button class="btn btn-danger btn-sm" (click)="onDelete(p)" title="Delete product">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                    <td>
+                      <button class="btn btn-warning btn-sm" (click)="onEdit(p)" title="Edit product">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (!result.data || result.data.length === 0) {
+              <div class="text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No products found</p>
+                <button (click)="onNewProduct()" class="btn btn-primary btn-sm">
+                  <i class="fas fa-plus-circle me-1"></i>Add First Product
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

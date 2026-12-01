@@ -1,0 +1,43 @@
+<div class="container mt-3">
+  @if (productFormGroup) {
+    <form [formGroup]="productFormGroup">
+      <h4 class="mb-3"><i class="fas fa-edit me-2"></i>Edit Product</h4>
+
+      <div class="form-group mb-3">
+        <label>ID</label>
+        <input type="text" class="form-control" formControlName="id" readonly>
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Name</label>
+        <input type="text" class="form-control" formControlName="name"
+               [ngClass]="{'is-invalid': submitted && productFormGroup.controls['name'].errors}">
+        @if (submitted && productFormGroup.controls['name'].errors?.['required']) {
+          <div class="invalid-feedback">Name is required</div>
+        }
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Price</label>
+        <input type="number" class="form-control" formControlName="price">
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Quantity</label>
+        <input type="number" class="form-control" formControlName="quantity">
+      </div>
+
+      <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" formControlName="selected">
+        <label class="form-check-label">Selected</label>
+      </div>
+
+      <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" formControlName="available">
+        <label class="form-check-label">Available</label>
+      </div>
+
+      <button type="button" class="btn btn-success" (click)="onUpdateProduct()">Save</button>
+    </form>
+  }
+</div>
